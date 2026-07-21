@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriTrail - The Verifiable Logistics Chain</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Light Mode Palette */
+            --vt-bg-top: #f4f5eb;
+            --vt-bg-bottom: #94a98c;
+            --vt-primary-dark: #223c30;
+            --vt-accent-tan: #c7825d;
+            --vt-btn-dark: #506259;
+            --vt-search-bg: #8c9e82;
+            --vt-input-bg: #fdfdfb;
+            --vt-card-bg: rgba(255, 255, 255, 0.45);
+            --vt-text: #223c30;
+        }
+
+        [data-bs-theme="dark"] {
+            /* Dark Mode Palette */
+            --vt-bg-top: #121b16;
+            --vt-bg-bottom: #2c3c33;
+            --vt-primary-dark: #e8edea;
+            --vt-accent-tan: #d69673;
+            --vt-btn-dark: #3a4d44;
+            --vt-search-bg: #43574c;
+            --vt-input-bg: #1a241f;
+            --vt-card-bg: rgba(0, 0, 0, 0.3);
+            --vt-text: #e8edea;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--vt-bg-top) 0%, var(--vt-bg-top) 50%, var(--vt-bg-bottom) 100%);
+            min-height: 100vh;
+            color: var(--vt-text);
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* Smooth fade transitions across layout animations */
+        h1, p, span, label, .gateway-card, .info-block-card, .logistics-mode-indicator, .theme-toggle {
+            transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Top Right Theme Toggle Link Styling */
+        .theme-toggle {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 1.5rem;
+            color: var(--vt-primary-dark);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            outline: none;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .tagline {
+            letter-spacing: 0.35em;
+            font-size: 0.85rem;
+            color: var(--vt-primary-dark);
+            opacity: 0.9;
+        }
+
+        /* Frosted Card Framework Styling Layout */
+        .gateway-card {
+            background: var(--vt-card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 680px;
+            width: 100%;
+            margin: 1.5rem auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-vt-action {
+            background-color: var(--vt-accent-tan);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            transition: filter 0.2s ease;
+        }
+        .btn-vt-action:hover { filter: brightness(0.9); color: #ffffff; }
+
+        .logistics-mode-indicator {
+            background-color: var(--vt-btn-dark);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.75rem;
+            border-radius: 12px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .info-block-card {
+            background-color: var(--vt-input-bg);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 14px;
+            padding: 1rem;
+            height: 100%;
+        }
+        [data-bs-theme="dark"] .info-block-card { 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+        }
+
+        .hidden-layout { display: none !important; }
+
+        /* Horizontal Progress Pipeline Stepper Styles */
+        .pipeline-stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 1.5rem 0;
+            width: 100%;
+        }
+        .pipeline-track {
+            position: absolute;
+            top: 25%;
+            left: 0;
+            height: 4px;
+            background-color: rgba(0, 0, 0, 0.1);
+            width: 100%;
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+        [data-bs-theme="dark"] .pipeline-track {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .pipeline-progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: var(--vt-bg-bottom);
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+        .step-node {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+        .step-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--vt-input-bg);
+            border: 3px solid rgba(0, 0, 0, 0.15);
+            margin: 0 auto 0.5rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: transparent;
+            transition: all 0.4s ease;
+        }
+        [data-bs-theme="dark"] .step-dot {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .step-node.active .step-dot {
+            border-color: var(--vt-bg-bottom);
+            background-color: var(--vt-bg-bottom);
+            color: #ffffff;
+        }
+        .step-node.current .step-dot {
+            border-color: var(--vt-accent-tan);
+            background-color: var(--vt-input-bg);
+            color: var(--vt-accent-tan);
+            box-shadow: 0 0 0 4px rgba(199, 130, 93, 0.2);
+        }
+        .step-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--vt-text);
+            opacity: 0.6;
+        }
+        .step-node.active .step-label, .step-node.current .step-label {
+            opacity: 1;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+
+    <!-- Theme Toggle Switcher Element Link -->
+    <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle theme">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+    </button>
+
+    <div class="container text-center position-relative">
+
+        <!-- Back Arrow Button Component (Matches Placement Styling Guidelines) -->
+        <button class="btn btn-sm btn-outline-secondary rounded-circle border-0 position-absolute start-0 ms-4"
+            id="backToLandingBtn" onclick="window.location.href='index.html'" style="top: 2rem; color: var(--vt-primary-dark); z-index: 10;">
+            <i class="bi bi-arrow-left-short fs-2"></i>
+        </button>
+
+        <!-- Dynamic Brand Title Headers Configuration (Clicking executes visual reload push animation) -->
+        <h1 class="display-4 fw-bold mb-0 text-title-clickable" style="color: var(--vt-primary-dark); font-weight: 800; cursor: pointer;" onclick="reloadActiveView();">
+            Veri<span style="color: var(--vt-accent-tan); font-weight: 300;">Trail</span>
+        </h1>
+        <p class="text-uppercase tagline mt-2 mb-2 text-title-clickable" style="font-weight: 300; cursor: pointer;" onclick="reloadActiveView();">
+            The Verifiable Logistics Chain
+        </p>
+
+        <!-- Specialized Space Identity Indicator Shield Component Badge -->
+        <div class="mb-4">
+            <span class="badge rounded-pill px-3 py-2 text-uppercase fw-semibold"
+                style="background-color: transparent; border: 1px solid var(--vt-accent-tan); color: var(--vt-accent-tan); font-size: 0.75rem; letter-spacing: 0.15em;">
+                Public Tracking
+            </span>
+        </div>
+
+        <!-- DYNAMIC LOADER INTERFACE PANEL (Layout structural bugs fixed) -->
+        <div id="trackingLoaderPanel" class="gateway-card py-5 shadow-lg">
+            <div class="d-flex flex-column align-items-center justify-content-center text-center py-4">
+                <div class="spinner-border mb-3" role="status" style="color: var(--vt-accent-tan); width: 2.5rem; height: 2.5rem;"></div>
+                <p class="text-muted small mb-0">Retrieving security parameters and asset logs...</p>
+            </div>
+        </div>
+
+        <!-- ERROR/NOT FOUND INTERFACE PANEL -->
+        <div id="trackingErrorPanel" class="gateway-card shadow-lg text-start hidden-layout">
+            <div class="text-center py-4">
+                <i class="bi bi-exclamation-triangle text-danger display-4 mb-3"></i>
+                <h3 class="h5 fw-bold mb-2">Tracking ID Reference Unresolved</h3>
+                <p class="text-muted small mb-4">The entered system tag could not be cross-verified against current logistics transactions.</p>
+                <a href="index.html" class="btn btn-vt-action">Return to Home</a>
+            </div>
+        </div>
+
+        <!-- MAIN SECURE CONTENT DASHBOARD LAYER -->
+        <div id="trackingDashboardSection" class="gateway-card text-start shadow-lg hidden-layout">
+
+            <!-- Reference Details Header Panel -->
+            <div class="mb-4 d-flex justify-content-between align-items-center border-bottom pb-3">
+                <div>
+                    <h2 class="h6 text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.05em;">Transaction Tracking Reference</h2>
+                    <span class="fw-bold fs-4 text-title-clickable" id="lblTrackingNumber">TRX-0000</span>
+                </div>
+                <div class="badge rounded-pill px-3 py-2 text-uppercase" style="background-color: var(--vt-btn-dark); font-size: 0.75rem;" id="lblPlatformBadge">
+                    Loading Route...
+                </div>
+            </div>
+
+            <!-- DYNAMIC SEGMENT HEADER LABEL -->
+            <div class="mb-4">
+                <div class="logistics-mode-indicator" id="lblActiveLogisticsMode">
+                    Verifying Management Source...
+                </div>
+            </div>
+
+            <!-- MAP REGION CONTEXT REPLACEMENT: Public Security Privacy Shield Component -->
+            <div class="p-4 rounded-4 mb-4 text-center border d-flex flex-column justify-content-center"
+                style="background: var(--vt-input-bg); min-height: 240px;">
+                
+                <h4 class="h6 fw-bold mb-1" id="lblDisplayStatusTitle">Asset Status: Tracking Active</h4>
+                <p class="small text-muted mb-3 max-width mx-auto px-3" id="lblDisplayStatusDescription" style="max-width: 520px;">
+                    Verifiable security parameters are parsing. Current pipeline matches destination scheduling guidelines.
+                </p>
+
+                <!-- Responsive Horizontal Pipeline Stepper -->
+                <div class="pipeline-stepper px-2">
+                    <div class="pipeline-track">
+                        <div class="pipeline-progress-bar" id="pipelineProgressLine"></div>
+                    </div>
+                    <div class="step-node" id="stepNode1">
+                        <div class="step-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="step-label">Submitted</div>
+                    </div>
+                    <div class="step-node" id="stepNode2">
+                        <div class="step-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="step-label">Processing</div>
+                    </div>
+                    <div class="step-node" id="stepNode3">
+                        <div class="step-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="step-label">In Transit</div>
+                    </div>
+                    <div class="step-node" id="stepNode4">
+                        <div class="step-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="step-label">Completed</div>
+                    </div>
+                </div>
+
+                <div class="mt-2 text-uppercase fw-bold text-muted px-3 py-1 border rounded-pill mx-auto" style="font-size: 0.65rem; letter-spacing: 0.1em; background: rgba(0,0,0,0.02); max-width: fit-content;">
+                    <span class="spinner-grow spinner-grow-sm text-success me-1" role="status" style="width: 8px; height: 8px;"></span> Live Pipeline View
+                </div>
+            </div>
+
+            <!-- PUBLIC INFORMATION SUB-CARD GRID MATRIX -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="info-block-card">
+                        <label class="text-uppercase text-muted d-block mb-1 fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.05em;" id="lblGridHeader1">Custodian Identity</label>
+                        <span class="fw-bold small text-truncate d-block" id="valGridData1">Secure Lock</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="info-block-card">
+                        <label class="text-uppercase text-muted d-block mb-1 fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.05em;" id="lblGridHeader2">Current Status</label>
+                        <span class="fw-bold small d-block text-success" id="valGridData2">In Transit</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="info-block-card" id="btnCourierRedirect" style="transition: transform 0.2s ease, border-color 0.2s ease;">
+                        <label class="text-uppercase text-muted d-block mb-1 fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.05em;" id="lblGridHeader3">Route Segment</label>
+                        <span class="fw-bold small d-block" id="valGridData3">Processing...</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="info-block-card">
+                        <label class="text-uppercase text-muted d-block mb-1 fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.05em;" id="lblGridHeader4">Est. Arrival</label>
+                        <span class="fw-bold small d-block text-primary" id="valGridData4">Pending Sync</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPLIANCE AND DATA REDACTION FOOTNOTE WARNING -->
+            <div class="text-center pt-3 border-top border-light-subtle">
+                <p class="text-muted mb-0 small" style="font-size: 0.725rem; opacity: 0.8; line-height: 1.4;">
+                    <i class="bi bi-lock-fill me-1"></i> <strong>Compliance Notice:</strong> Specific employee tags, interactive live GPS tracking maps, quality testing imagery documentation, and isolated context transaction chat logs are restricted to authorized internal corporate dashboards to comply with the <strong>Data Privacy Act of 2012 (R.A. 10173)</strong>
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="data.js"></script>
+
+    <script>
+    // Global environment theme checks
+    const htmlElement = document.documentElement;
+    const themeIcon = document.getElementById('themeIcon');
+    const cachedThemePreference = localStorage.getItem('vt-theme-lock');
+
+    if (cachedThemePreference === 'dark') {
+        htmlElement.setAttribute('data-bs-theme', 'dark');
+        themeIcon.className = "bi bi-sun-fill";
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-bs-theme');
+        if (currentTheme === 'dark') {
+            htmlElement.removeAttribute('data-bs-theme');
+            themeIcon.className = "bi bi-moon-fill";
+            localStorage.setItem('vt-theme-lock', 'light');
+        } else {
+            htmlElement.setAttribute('data-bs-theme', 'dark');
+            themeIcon.className = "bi bi-sun-fill";
+            localStorage.setItem('vt-theme-lock', 'dark');
+        }
+    });
+
+    function reloadActiveView() {
+        const loader = document.getElementById('trackingLoaderPanel');
+        const errorPanel = document.getElementById('trackingErrorPanel');
+        const dashboard = document.getElementById('trackingDashboardSection');
+
+        let activeCard = loader;
+        if (!errorPanel.classList.contains('hidden-layout')) activeCard = errorPanel;
+        if (!dashboard.classList.contains('hidden-layout')) activeCard = dashboard;
+
+        if (activeCard) {
+            activeCard.style.transform = "scale(0.98)";
+            setTimeout(() => {
+                activeCard.style.transform = "scale(1)";
+            }, 150);
+        }
+    }
+
+    // =========================================================================
+    // VERICOMPANY TRACKING ENGINE CORE 
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+        // Explicitly pull database registry mapped from data.js file
+        const mockLogisticsDatabase = window.mockLogisticsDatabase;
+        
+        // DECLARATIONS FIXED: Grabbing page panel variables safely before timeout loop executes
+        const loaderPanel = document.getElementById('trackingLoaderPanel');
+        const errorPanel = document.getElementById('trackingErrorPanel');
+        const dashboardSection = document.getElementById('trackingDashboardSection');
+        
+        // PARAMETER CHECK FIXED: Standardized to urlParams consistently
+        const urlParams = new URLSearchParams(window.location.search);
+        const trackingId = urlParams.get('id') ? urlParams.get('id').trim().toUpperCase() : null;
+        
+        setTimeout(() => {
+            // Hiding loader indicator safely now that variable mapping is bound
+            loaderPanel.classList.add('hidden-layout');
+
+            if (!trackingId || !mockLogisticsDatabase[trackingId]) {
+                errorPanel.classList.remove('hidden-layout');
+                return;
+            }
+
+            const dataRecord = mockLogisticsDatabase[trackingId];
+            
+            document.getElementById('lblTrackingNumber').innerText = trackingId;
+            document.getElementById('lblPlatformBadge').innerText = dataRecord.badge;
+            document.getElementById('lblActiveLogisticsMode').innerText = dataRecord.modeText;
+            document.getElementById('lblDisplayStatusTitle').innerText = dataRecord.statusTitle;
+            document.getElementById('lblDisplayStatusDescription').innerText = dataRecord.statusDesc;
+
+            // Update pipeline horizontal display tracks dynamically
+            const totalSteps = 4;
+            const progressPercent = ((dataRecord.stepLevel - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('pipelineProgressLine').style.width = `${progressPercent}%`;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const node = document.getElementById(`stepNode${i}`);
+                if (node) {
+                    node.classList.remove('active', 'current');
+                    if (i < dataRecord.stepLevel) {
+                        node.classList.add('active');
+                    } else if (i === dataRecord.stepLevel) {
+                        node.classList.add('current');
+                    }
+                }
+            }
+
+            const trackingCardContainer = document.getElementById('btnCourierRedirect');
+
+            if (dataRecord.type === "external") {
+                document.getElementById('lblGridHeader1').innerText = "Courier Name";
+                document.getElementById('lblGridHeader3').innerText = "Tracking Number";
+                
+                if (dataRecord.externalLink) {
+                    trackingCardContainer.style.cursor = "pointer";
+                    trackingCardContainer.style.borderColor = "var(--vt-accent-tan)";
+                    trackingCardContainer.classList.add("shadow-sm");
+            
+                    trackingCardContainer.setAttribute("data-bs-toggle", "tooltip");
+                    trackingCardContainer.setAttribute("data-bs-placement", "top");
+                    trackingCardContainer.setAttribute("data-bs-custom-class", "tooltip-accent");
+                    trackingCardContainer.setAttribute("title", `Click to track via ${dataRecord.custodian}`);
+                    const dynamicTooltip = new bootstrap.Tooltip(trackingCardContainer);
+                    
+                    trackingCardContainer.onmouseenter = () => trackingCardContainer.style.transform = "translateY(-3px)";
+                    trackingCardContainer.onmouseleave = () => trackingCardContainer.style.transform = "translateY(0)";
+                    
+                    trackingCardContainer.onclick = () => {
+                        dynamicTooltip.hide();
+                        window.open(dataRecord.externalLink, '_blank');
+                    };
+                }
+            } else {
+                document.getElementById('lblGridHeader1').innerText = "Custodian Identity";
+                document.getElementById('lblGridHeader3').innerText = "Route Segment";
+                
+                trackingCardContainer.style.cursor = "default";
+                trackingCardContainer.style.transform = "none";
+                trackingCardContainer.removeAttribute("data-bs-toggle");
+                trackingCardContainer.removeAttribute("title");
+                trackingCardContainer.onmouseenter = null;
+                trackingCardContainer.onmouseleave = null;
+                trackingCardContainer.onclick = null;
+            }
+
+            document.getElementById('valGridData1').innerText = dataRecord.custodian;
+            document.getElementById('valGridData2').innerText = dataRecord.status;
+            document.getElementById('valGridData3').innerText = dataRecord.route;
+            document.getElementById('valGridData4').innerText = dataRecord.arrival;
+
+            dashboardSection.classList.remove('hidden-layout');
+        }, 2200);
+    });
+</script>
+
+</body>
+</html>

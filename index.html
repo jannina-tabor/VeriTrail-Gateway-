@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriTrail - The Verifiable Logistics Chain</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Light Mode Palette */
+            --vt-bg-top: #f4f5eb;
+            --vt-bg-bottom: #94a98c;
+            --vt-primary-dark: #223c30;
+            --vt-accent-tan: #c7825d;
+            --vt-btn-dark: #506259;
+            --vt-search-bg: #8c9e82;
+            --vt-input-bg: #fdfdfb;
+            --vt-card-bg: rgba(255, 255, 255, 0.45);
+            --vt-text: #223c30;
+        }
+
+        [data-bs-theme="dark"] {
+            /* Dark Mode Palette */
+            --vt-bg-top: #121b16;
+            --vt-bg-bottom: #2c3c33;
+            --vt-primary-dark: #e8edea;
+            --vt-accent-tan: #d69673;
+            --vt-btn-dark: #3a4d44;
+            --vt-search-bg: #43574c;
+            --vt-input-bg: #1a241f;
+            --vt-card-bg: rgba(0, 0, 0, 0.3);
+            --vt-text: #e8edea;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--vt-bg-top) 0%, var(--vt-bg-top) 50%, var(--vt-bg-bottom) 100%);
+            min-height: 100vh;
+            color: var(--vt-text);
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* Smooth fade transitions across the interface changes */
+        h1, span, p, label, .gateway-card, .form-control, .btn, .theme-toggle, .search-bar-container, .btn-track {
+            transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Top Right Theme Toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 1.5rem;
+            color: var(--vt-primary-dark);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            outline: none;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .tagline {
+            letter-spacing: 0.35em;
+            font-size: 0.85rem;
+            color: var(--vt-primary-dark);
+            opacity: 0.9;
+        }
+
+        /* Landing Page Logo Graphic Hover Effect */
+        .logo-graphic-container {
+            max-width: 260px;
+            margin: 2rem auto;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); 
+        }
+        .logo-graphic-container:hover {
+            transform: translateY(-15px);
+        }
+
+        /* Custom Styled Buttons */
+        .btn-vt-dark {
+            background-color: var(--vt-btn-dark);
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 2rem;
+            border-radius: 50px;
+        }
+        .btn-vt-dark:hover { opacity: 0.9; color: #ffffff; }
+
+        .btn-vt-accent {
+            background-color: var(--vt-accent-tan);
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 2rem;
+            border-radius: 50px;
+        }
+        .btn-vt-accent:hover { filter: brightness(0.9); color: #ffffff; }
+
+        /* Search/Track Bar container */
+        .search-bar-container {
+            max-width: 500px;
+            margin: 2.5rem auto 0 auto;
+            background-color: var(--vt-search-bg);
+            border-radius: 50px;
+            padding: 0.4rem 0.6rem 0.4rem 1.2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .search-input {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            width: 100%;
+        }
+        .search-input::placeholder { color: rgba(255, 255, 255, 0.7); }
+        .search-input:focus { outline: none; box-shadow: none; }
+        .search-bar-container .bi-search { color: rgba(255, 255, 255, 0.8); font-size: 1.2rem; }
+        
+        .btn-track {
+            background-color: #ffffff;
+            color: var(--vt-btn-dark);
+            font-weight: 600;
+            border: none;
+            padding: 0.35rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+        }
+
+        /* ================= GATEWAY STYLING ================= */
+        .gateway-card {
+            background: var(--vt-card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 580px;
+            width: 100%;
+            margin: 1.5rem auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        .form-label { font-weight: 500; color: var(--vt-text); margin-bottom: 0.4rem; text-align: left; display: block; }
+        .form-control { background-color: var(--vt-input-bg); border: 1px solid rgba(0, 0, 0, 0.15); color: var(--vt-text) !important; border-radius: 12px; padding: 0.65rem 1rem; }
+        [data-bs-theme="dark"] .form-control { border: 1px solid rgba(255, 255, 255, 0.1); }
+        .form-control:focus { background-color: var(--vt-input-bg); border-color: var(--vt-btn-dark); box-shadow: 0 0 0 3px rgba(80, 98, 89, 0.15); }
+
+        .input-icon-wrapper { position: relative; }
+        .input-status-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; pointer-events: none; }
+
+        .btn-vt-action {
+            background-color: var(--vt-bg-bottom);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 50px;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .btn-vt-action:hover { filter: brightness(0.9); color: #ffffff; }
+
+        .role-selection-wrapper { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .role-check-label { cursor: pointer; font-weight: 500; }
+
+        .tooltip-custom .tooltip-inner { background-color: #cbd4c5 !important; color: #223c30 !important; box-shadow: 0 6px 15px rgba(0,0,0,0.08); font-weight: 500; padding: 0.6rem 1rem; border-radius: 8px; }
+        .tooltip-custom .tooltip-arrow::before { border-left-color: #cbd4c5 !important; }
+        
+        .legal-tagline { font-size: 0.85rem; opacity: 0.8; }
+        .legal-tagline a { color: var(--vt-text); text-decoration: underline; }
+
+        /* Structural Visibility States */
+        .hidden-step { display: none !important; }
+
+        /* Setup custom variations for the top page popovers */
+        .tooltip-dark .tooltip-inner { background-color: #a4abb0 !important; color: #ffffff !important; }
+        .tooltip-dark .tooltip-arrow::before { border-top-color: #a4abb0 !important; }
+        .tooltip-accent .tooltip-inner { background-color: #d6b49f !important; color: #613e2b !important; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .tooltip-accent .tooltip-arrow::before { border-top-color: #d6b49f !important; }
+        .tooltip-light .tooltip-inner { background-color: #e5e8df !important; color: #798774 !important; border: 1px solid rgba(0,0,0,0.05); }
+        .tooltip-light .tooltip-arrow::before { border-top-color: #e5e8df !important; }
+
+        /* Custom enhancements styling definitions */
+        .otp-input-field {
+            letter-spacing: 0.5em;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+
+    <!-- Theme Toggle Switcher -->
+    <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle theme">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+    </button>
+
+    <div class="container text-center position-relative">
+        <!-- Back Arrow Button Component -->
+        <button class="btn btn-sm btn-outline-secondary rounded-circle border-0 position-absolute start-0 ms-4 d-none"
+            id="backToLandingBtn" onclick="returnToLanding()" style="top: 2rem; color: var(--vt-primary-dark); z-index: 10;">
+            <i class="bi bi-arrow-left-short fs-2"></i>
+        </button>
+
+        <!-- Brand Title Header Component -->
+        <h1 class="display-4 fw-bold mb-0 text-title-clickable" style="color: var(--vt-primary-dark); font-weight: 800; cursor: pointer;" onclick="reloadActiveView();">
+            Veri<span style="color: var(--vt-accent-tan); font-weight: 300;">Trail</span>
+        </h1>
+        <p class="text-uppercase tagline mt-2 mb-4 text-title-clickable" style="font-weight: 300; cursor: pointer;" onclick="reloadActiveView();">
+            The Verifiable Logistics Chain
+        </p>
+
+        <!-- ================= SECTION A: LANDING HOME STAGE ================= -->
+        <div id="landingViewSection">
+            <!-- Dynamic V Logo Graphic Placeholder (Clicking refreshes the page) -->
+            <div class="logo-graphic-container" style="cursor: pointer;" onclick="reloadActiveView();">
+                <img src="veritrail-frontend\assets\images\VeriTrail_Logo_Light.png" alt="VeriTrail Graphic" class="img-fluid">
+            </div>
+
+            <!-- Authentication CTA Buttons with Tooltips -->
+            <div class="d-flex justify-content-center gap-3 my-4">
+                <button class="btn btn-vt-dark shadow-sm" 
+                   data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="tooltip-dark"
+                   title="Already have an Account? Sign in here." onclick="navigateToGateway('signin')">Sign In</button>
+                   
+                <button class="btn btn-vt-accent shadow-sm" 
+                   data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="tooltip-accent"
+                   title="Need an admin account? Contact IT. Standard users may proceed to sign up." onclick="navigateToGateway('signup')">Sign Up</button>
+            </div>
+
+            <!-- Quick Resume Banner -->
+            <div id="activeSessionBanner" class="mt-3 p-2 rounded-4 mx-auto d-none" style="max-width: 420px;background: var(--vt-card-bg); border: 1px solid rgb(255,255,255,0.2);">
+                <div class="d-flex align-items-center justify-content-between px-3 py-1">
+                    <span class="small fw-semibold me-2">Logged in as: <strong id="sessionUserName">User</strong></span> 
+                    <div>
+                        <button class="btn btn-sm btn-vt-accent py-1 px-3 me-1" onclick="redirectToWorkspace()">Resume Workspace</button>
+                        <button class="btn btn-sm btn-outline-danger py-1 px-2 border-0" onclick="logoutSession()" title="Log Out">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Input Field Container with Tooltip -->
+            <div class="search-bar-container d-flex align-items-center justify-content-between"
+                 data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="tooltip-light"
+                 title="Want to track without signing in? Enter the reference number here.">
+                <div class="d-flex align-items-center w-100">
+                    <i class="bi bi-search me-2"></i>
+                    <input type="text" class="search-input" placeholder="Enter tracking ID" aria-label="Tracking ID">
+                </div>
+                <button class="btn btn-track shadow-sm" type="button">Track</button>
+            </div>
+        </div>
+
+
+            
+
+        <!-- ================= SECTION B: GATEWAY INTERFACE CARD ================= -->
+        <div id="gatewayCardSection" class="gateway-card text-start shadow-lg hidden-step">
+            <!-- Dynamic Subtitle Context Block Header -->
+            <div class="mb-4 text-center">
+                <h3 class="fw-bold h4 mb-1" id="cardMainTitle">Create your VeriTrail Account</h3>
+                <p class="text-muted small" id="cardSubToggleText">
+                    Already have an account? <a href="javascript:void(0);" onclick="switchToSignInView()" class="fw-semibold text-decoration-none" style="color: var(--vt-accent-tan);">Log In</a>
+                </p>
+            </div>
+
+            <!-- STEP 1: REGISTRATION EMPLOYEE ID VERIFICATION VIEW -->
+            <div id="registrationStep1">
+                <div class="mb-4">
+                    <label for="employeeIdInput" class="form-label">First, enter your Employee ID</label>
+                    <div class="input-icon-wrapper">
+                        <input type="text" class="form-control text-center fw-semibold" id="employeeIdInput" placeholder="e.g. EM-0001">
+                        <i class="bi input-status-icon d-none" id="idValidationIcon"></i>
+                    </div>
+                </div>
+                <button class="btn btn-vt-action mb-3" type="button" onclick="validateEmployeeIdStep()">Next</button>
+            </div>
+
+            <!-- STEP 2: REGISTRATION ACCOUNT USERNAME & PASSWORD CREATION VIEW -->
+            <div id="registrationStep2" class="hidden-step">
+                <div class="mb-3">
+                    <label for="regUsername" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="regUsername" placeholder="Enter your username">
+                </div>
+                <div class="mb-3">
+                    <label for="regDisplayName" class="form-label">Display Name</label>
+                    <input type="text" class="form-control" id="regDisplayName" placeholder="Enter your display name">
+                </div>
+                <div class="mb-4">
+                    <label for="regPassword" class="form-label">Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="regPassword" placeholder="Enter password">
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('regPassword', 'iconRegPass')">
+                            <i class="bi bi-eye-slash" id="iconRegPass"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-vt-action mb-3" type="button" onclick="advanceToCompanyStep()">Next</button>
+            </div>
+
+            <!-- STEP 3: REGISTRATION COMPANION PROFILE EXTRA DETAILS VIEW -->
+            <div id="registrationStep3" class="hidden-step">
+                <div class="mb-2">
+                    <label for="companyPhone" class="form-label">Company Phone Number</label>
+                    <input type="text" class="form-control" id="companyPhone" placeholder="Enter company number">
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="personalNumberCheckbox" onclick="togglePhoneLabelMessage(this)">
+                    <label class="form-check-label small text-muted user-select-none" for="personalNumberCheckbox">
+                        No personal company number? Input your personal number.
+                    </label>
+                </div>
+                <div class="mb-3 d-none" id="personalPhoneContainer">
+                    <label for="personalPhone" class="form-label">Personal Phone Number</label>
+                    <input type="text" class="form-control" id="personalPhone" placeholder="Enter personal mobile number">
+                </div>
+                <div class="mb-3">
+                    <label for="companyAddress" class="form-label">Company Address</label>
+                    <input type="text" class="form-control" id="companyAddress" placeholder="Enter company address">
+                </div>
+                <div class="mb-4">
+                    <label for="companyEmail" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="companyEmail" placeholder="Enter company email">
+                </div>
+                <button class="btn btn-vt-action mb-3" type="button" id="btnCompleteRegistration" 
+                    data-bs-toggle="tooltip" data-bs-placement="right" data-bs-custom-class="tooltip-custom" 
+                    data-bs-trigger="manual" title="Account Successfully Created!" onclick="executeRegistrationFinalize()">Next</button>
+            </div>
+
+            <!-- CONDITIONAL SIGN-IN VIEW / ACCOUNT ROUTE MANAGEMENT -->
+            <div id="signInUnifiedView" class="hidden-step">
+            
+                <div class="role-selection-wrapper border-bottom pb-3 mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="roleRadioOptions" id="radioITAdmin" value="it-admin" checked onclick="handleSignInRoleLayoutChange('it-admin')">
+                        <label class="form-check-label role-check-label" for="radioITAdmin">IT Administrator</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="roleRadioOptions" id="radioSupervisor" value="supervisor" onclick="handleSignInRoleLayoutChange('supervisor')">
+                        <label class="form-check-label role-check-label" for="radioSupervisor">Supervisor</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="roleRadioOptions" id="radioStandard" value="standard" onclick="handleSignInRoleLayoutChange('standard')">
+                        <label class="form-check-label role-check-label" for="radioStandard">Standard User</label>
+                    </div>
+                </div>
+
+                <div class="mb-3" id="bypassCodeContainer">
+                    <label for="loginBypassCode" class="form-label" id="bypassCodeLabel">Bypass Code</label>
+                    <input type="text" class="form-control" id="loginBypassCode" placeholder="Enter security access code">
+                </div>
+                
+                <div class="mb-3" id="usernameContainer">
+                    <label for="loginUsername" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="loginUsername" placeholder="Enter username">
+                </div>
+                
+                <div class="mb-4" id="passwordContainer">
+                    <label for="loginPassword" class="form-label"> Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="loginPassword" placeholder="Enter password">
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('loginPassword', 'iconLoginPass')">
+                            <i class="bi bi-eye-slash" id="iconLoginPass"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3" id="confirmPasswordContainer" style="display: none;">
+                    <label for="loginConfirmPassword" class="form-label">New Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="loginConfirmPassword" placeholder="Confirm password">
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('loginConfirmPassword', 'iconConfirmPass')">
+                            <i class="bi bi-eye-slash" id="iconConfirmPass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn btn-vt-action mb-3" type="button" id="btnSubmitSignIn" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-custom-class="tooltip-custom" data-bs-trigger="manual" title="Welcome to VeriTrail!" onclick="executeSignInValidation()">
+                    Sign In
+                </button>
+                
+                <div class="text-center">
+                    <a href="javascript:void(0);" class="small text-muted text-decoration-none fw-medium d-inline-block w-100" id="forgotPasswordLink">
+                        Forgot Password?
+                    </a>
+                </div>
+            </div>
+
+            <!-- Global Footer Legals -->
+            <div class="text-center mt-3 pt-2 border-top border-light-subtle legal-tagline">
+                <span class="text-muted small">
+                    By registering, you accept our 
+                    <a href="javascript:void(0);" onclick="openLegalView('terms')">Terms of Use</a> and 
+                    <a href="javascript:void(0);" onclick="openLegalView('privacy')">Privacy Policy</a>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Dynamic Legal Context Modal View Sheet -->
+    <div class="modal fade" id="legalModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4" style="background: var(--vt-input-bg); color: var(--vt-text);">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="legalModalTitle">Document Title</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4" id="legalModalBody">
+                    Context details placeholder text...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Recovery Redo Wizard Dashboard Form Box Overlay Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4" style="background: var(--vt-input-bg); color: var(--vt-text); padding: 1.5rem">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Reset Password</h5> 
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="resetEmailStep">
+                        <p class="text-muted text-start mb-2 small">Enter your account email to receive a secure configuration verification check.</p>
+                        <input type="email" class="form-control mb-3" id="resetEmailInput" placeholder="name@company.com">
+                        <button class="btn btn-vt-action mb-3" onclick="advanceResetStep()">Send Verification Link</button>
+                    </div>
+                    <!-- Enhancements added: Secure 6-Digit Code Validation step overlay window box -->
+                    <div id="resetVerificationStep" style="display:none;">
+                        <p class="text-muted text-start mb-2 small">A security access pin key code has been transmitted to your email. Enter the 6-digit key code:</p>
+                        <input type="text" class="form-control mb-3 otp-input-field" id="resetOTPInput" maxlength="6" placeholder="000000">
+                        <button class="btn btn-vt-action mb-3" onclick="verifyResetOTPCode()">Confirm Access Code</button>
+                    </div>
+                    <div id="resetNewPasswordStep" style="display:none;">
+                        <p class="text-muted text-start mb-2 small">Verification verified. Redo your account password credentials underneath:</p>
+                       
+                        <div class="input-group mb-2">
+                            <input type="password" class="form-control" id="resetNewPass" placeholder="Enter new password">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('resetNewPass', 'iconResetPass1')">
+                                <i class="bi bi-eye-slash" id="iconResetPass1"></i>
+                            </button>
+                        </div>
+
+                        <div class="input-group mb-3">
+                            <input type="password" class="form-control" id="resetConfirmPass" placeholder="Confirm new password">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('resetConfirmPass', 'iconResetPass2')">
+                                <i class="bi bi-eye-slash" id="iconResetPass2"></i>
+                            </button>
+                        </div>
+
+                        <button class="btn btn-vt-action mb-3" onclick="finalizePasswordReset()">Save New Passowrd</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--FLOATING TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100; pointer-events: none;">
+        <div id="vtSystemToast" class="toast align-items-center text-white bg-dark border-0 rounded-4 shadow hide" role="alert" aria-live="assertive" aria-atomic="true" style="pointer-events: auto;">
+            <div class="d-flex">
+                <div class="toast-body fw-medium" id="vtToastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="data.js"></script>
+
+    <script>
+        // Setup initial triggers
+        let currentActiveRoleMode = 'it-admin';
+        let isFirstTimeSupervisorSetup = true;
+        const SESSION_TIMEOUT_MS = 30* 60 * 1000;
+
+        // Initialize Tooltips
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        const tooltipList = [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
+        const tooltipCompleteReg = new bootstrap.Tooltip(document.getElementById('btnCompleteRegistration'));
+        const tooltipSignInStatus = new bootstrap.Tooltip(document.getElementById('btnSubmitSignIn'));
+        
+        const legalModal = new bootstrap.Modal(document.getElementById('legalModal'));
+        const resetModal = new bootstrap.Modal(document.getElementById('forgotPasswordModal'));
+
+       // ================= AUDIT LOG DISPATCH ENGINE =================
+       function dispatchAuditLog(username, actionMessage) {
+           if (!window.VeriTrailDB) return;
+
+           const logs = window.VeriTrailDB.auditLogs || [];
+           const newLog = {
+            id: `LOG-${String(logs.length + 1).padStart(3, '0')}`,
+            timestamp: new Date().toISOString().replace('T', '').substring(0, 19),
+            user: username || 'System',
+            action: actionMessage
+           };
+
+           logs.unshift(newLog);
+           window.VeriTrailDB.auditLogs = logs;
+           localStorage.setItem('vt_audits_logs', JSON.stringify(logs));
+        }
+
+        document.getElementById('forgotPasswordLink').addEventListener('click', () => {
+            document.getElementById('resetEmailStep').style.display = 'block';
+            document.getElementById('resetVerificationStep').style.display = 'none';
+            document.getElementById('resetNewPasswordStep').style.display = 'none';
+            document.getElementById('resetEmailInput').value = "";
+            resetModal.show();
+            setTimeout(() => document.getElementById('resetEmailInput').focus(), 450);
+        });
+
+        // ================= GLOBAL ACCESSIBILITY KEYBOARD BINDINGS MAPPING ENHANCEMENTS =================
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                if (!document.getElementById('landingViewSection').classList.contains('hidden-step')) {
+                    return;
+                }
+                
+                if (document.getElementById('forgotPasswordModal').classList.contains('show')) {
+                    if (document.getElementById('resetEmailStep').style.display !== 'none') {
+                        advanceResetStep();
+                    } else if (document.getElementById('resetVerificationStep').style.display !== 'none') {
+                        verifyResetOTPCode();
+                    } else if (document.getElementById('resetNewPasswordStep').style.display !== 'none') {
+                        finalizePasswordReset();
+                    }
+                    return;
+                }
+
+                if (!document.getElementById('registrationStep1').classList.contains('hidden-step')) {
+                    validateEmployeeIdStep();
+                } else if (!document.getElementById('registrationStep2').classList.contains('hidden-step')) {
+                    advanceToCompanyStep();
+                } else if (!document.getElementById('registrationStep3').classList.contains('hidden-step')) {
+                    executeRegistrationFinalize();
+                } else if (!document.getElementById('signInUnifiedView').classList.contains('hidden-step')) {
+                    executeSignInValidation();
+                }
+            }
+        });
+
+        // ================= ROUTING NAVIGATION ENGINE =================
+        function navigateToGateway(targetAction) {
+            document.getElementById('landingViewSection').classList.add('hidden-step');
+            document.getElementById('gatewayCardSection').classList.remove('hidden-step');
+            document.getElementById('backToLandingBtn').classList.remove('d-none');
+
+            if (targetAction === 'signin') {
+                switchToSignInView();
+            } else {
+                switchToRegistrationView();
+            }
+        }
+
+        function returnToLanding() {
+            document.getElementById('gatewayCardSection').classList.add('hidden-step');
+            document.getElementById('landingViewSection').classList.remove('hidden-step');
+            document.getElementById('backToLandingBtn').classList.add('d-none');
+        }
+
+        function reloadActiveView() {
+            if (!document.getElementById('landingViewSection').classList.contains('hidden-step')) {
+                window.location.reload();
+                return;
+            }
+
+            if (!document.getElementById('signInUnifiedView').classList.contains('hidden-step')) {
+                document.getElementById('loginBypassCode').value = "";
+                document.getElementById('loginConfirmPassword').value = "";
+                document.getElementById('loginUsername').value = "";
+                document.getElementById('loginPassword').value = "";
+
+                document.getElementById('radioITAdmin').checked = true;
+                handleSignInRoleLayoutChange('it-admin');
+            } else {
+                document.getElementById('employeeIdInput').value = "";
+                document.getElementById('regUsername').value = "";
+                document.getElementById('regDisplayName').value = "";
+                document.getElementById('regPassword').value = "";
+                document.getElementById('companyPhone').value = "";
+                document.getElementById('personalNumberCheckbox').checked = false;
+                
+                document.getElementById('personalPhone').value = "";
+                document.getElementById('personalPhoneContainer').classList.add('d-none');
+                document.getElementById('companyAddress').value = "";
+                document.getElementById('companyEmail').value = "";
+                
+                document.getElementById('registrationStep1').classList.remove('hidden-step');
+                document.getElementById('registrationStep2').classList.add('hidden-step');
+                document.getElementById('registrationStep3').classList.add('hidden-step');
+                
+                const idInput = document.getElementById('employeeIdInput');
+                idInput.classList.remove('is-valid', 'is-invalid');
+                document.getElementById('idValidationIcon').classList.add('d-none');
+                setTimeout(() => idInput.focus(), 50);
+            }
+
+            const card = document.getElementById('gatewayCardSection');
+            if (card) {
+                card.style.transform = "scale(0.98)";
+                setTimeout(() => card.style.transform = "scale(1)", 150);
+            }
+        }
+
+        function switchToSignInView() {
+            document.getElementById('registrationStep1').classList.add('hidden-step');
+            document.getElementById('registrationStep2').classList.add('hidden-step');
+            document.getElementById('registrationStep3').classList.add('hidden-step');
+            document.getElementById('signInUnifiedView').classList.remove('hidden-step');
+            
+            document.getElementById('cardMainTitle').innerText = "Welcome to VeriTrail";
+            document.getElementById('cardSubToggleText').innerHTML = 'Sign in to your Account';
+            handleSignInRoleLayoutChange(currentActiveRoleMode);
+        }
+
+        function switchToRegistrationView() {
+            document.getElementById('signInUnifiedView').classList.add('hidden-step');
+            document.getElementById('registrationStep1').classList.remove('hidden-step');
+            document.getElementById('registrationStep2').classList.add('hidden-step');
+            document.getElementById('registrationStep3').classList.add('hidden-step');
+            
+            document.getElementById('cardMainTitle').innerText = "Create your VeriTrail Account";
+            document.getElementById('cardSubToggleText').innerHTML = 'Already have an account? <a href="javascript:void(0);" onclick="switchToSignInView()" class="fw-semibold text-decoration-none" style="color: var(--vt-accent-tan);">Log In</a>';
+            
+            setTimeout(() => document.getElementById('employeeIdInput').focus(), 50);
+        }
+
+        // ================= TOAST NOTIFICATION ENGINE =================
+        function showSystemToast(message, isError = false) {
+            const toastEl = document.getElementById('vtSystemToast');
+            const msgEl = document.getElementById('vtToastMessage');
+            
+            if (toastEl && msgEl) {
+                msgEl.innerText = message;
+                toastEl.className = `toast align-items-center text-white border-0 rounded-4 shadow ${isError ? 'bg-danger' : 'bg-dark'}`;
+                const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+                toast.show();
+            }
+        }
+
+        // ================= ROUTING & QUICK RESUME BANNER =================
+        function verifyActiveSession() {
+            const activeUserStr = localStorage.getItem('vt-active-user');
+            const banner = document.getElementById('activeSessionBanner');
+            const userNameSpan = document.getElementById('sessionUserName');
+
+            if (!activeUserStr) {
+                if (banner) banner.classList.add('d-none');
+                return;
+            }
+
+            const activeUser = JSON.parse(activeUserStr);
+            const now = Date.now();
+
+            if (now - activeUser.loginTime > SESSION_TIMEOUT_MS) {
+                dispatchAuditLog(activeUser.username, "Session expired automatically after 30 mins.");
+                localStorage.removeItem('vt-active-user');
+                if (banner) banner.classList.add('d-none');
+                showSystemToast("Your session has expired due to inactivity. Please sign in again.", true);
+            } else {
+                if (banner && userNameSpan) {
+                    userNameSpan.innerText = `${activeUser.displayName} (${activeUser.role.toUpperCase()})`;
+                    banner.classList.remove('d-none');
+                }
+            }
+        }
+
+        function redirectToWorkspace() {
+            const activeUserStr = localStorage.getItem('vt-active-user');
+            if (!activeUserStr) return showSystemToast("No active session found", true);
+
+            const activeUser = JSON.parse(activeUserStr);
+            showSystemToast(`Routing to ${activeUser.role.toUpperCase()} workspace...`);    
+
+            setTimeout(() => {
+                window.location.href = `dashboard.html?role=${encodeURIComponent(activeUser.role)}`;
+            }, 1000);
+        }
+
+        function logoutSession() {
+            const activeUser = JSON.parse(localStorage.getItem('vt-active-user') || '{}');
+            if (activeUser.username) dispatchAuditLog(activeUser.username, "User manually signed out.");
+
+            localStorage.removeItem('vt-active-user');
+            document.getElementById('activeSessionBanner').classList.add('d-none');
+            showSystemToast("Signed out successfully.");
+        }
+
+        // ================= REGISTRATION HANDLERS =================
+        function validateEmployeeIdStep() {
+            const inputField = document.getElementById('employeeIdInput');
+            const icon = document.getElementById('idValidationIcon');
+            
+            if(inputField.value.trim().toUpperCase() === 'EM-0001') {
+                inputField.classList.remove('is-invalid');
+                inputField.classList.add('is-valid');
+                icon.className = "bi bi-check-circle-fill text-success input-status-icon";
+                icon.classList.remove('d-none');
+                
+                setTimeout(() => {
+                    document.getElementById('registrationStep1').classList.add('hidden-step');
+                    document.getElementById('registrationStep2').classList.remove('hidden-step');
+                    document.getElementById('regUsername').focus();
+                }, 800);
+            } else {
+                inputField.classList.remove('is-valid');
+                inputField.classList.add('is-invalid');
+                icon.className = "bi bi-exclamation-circle-fill text-danger input-status-icon";
+                icon.classList.remove('d-none');
+                
+                inputField.value = "Invalid Employee ID";
+                
+                inputField.addEventListener('keydown', function completeTypingEraserEvent() {
+                    inputField.value = "";
+                    inputField.classList.remove('is-invalid');
+                    icon.classList.add('d-none');
+                    inputField.removeEventListener('keydown', completeTypingEraserEvent);
+                });
+            }
+        }
+
+        function advanceToCompanyStep() {
+            document.getElementById('registrationStep2').classList.add('hidden-step');
+            document.getElementById('registrationStep3').classList.remove('hidden-step');
+            setTimeout(() => document.getElementById('companyPhone').focus(), 50);
+        }
+
+        function togglePhoneLabelMessage(checkbox) {
+            const companyPhoneInput = document.getElementById('companyPhone');
+            const personalPhoneContainer = document.getElementById('personalPhoneContainer');
+            const personalPhoneInput = document.getElementById('personalPhone');
+
+            if (checkbox.checked) {
+                companyPhoneInput.disabled = true;
+                companyPhoneInput.value = "";
+                personalPhoneContainer.classList.remove('d-none');
+                setTimeout(() => personalPhoneInput.focus(), 50);
+            } else {
+                companyPhoneInput.disabled = false;
+                companyPhoneInput.placeholder = "Enter company number";
+                personalPhoneContainer.classList.add('d-none');
+                personalPhoneInput.value = ""; 
+                setTimeout(() => companyPhoneInput.focus(), 50);
+            }
+        }
+
+        function executeRegistrationFinalize() {
+            const companyPhoneInput = document.getElementById('companyPhone').value.trim();
+            const personalPhoneInput = document.getElementById('personalPhone').value.trim();
+            const companyAddressInput = document.getElementById('companyAddress').value.trim();
+            const companyEmailInput = document.getElementById('companyEmail').value.trim();
+            const newUsername = document.getElementById('regUsername').value.trim();
+            
+            const isPersonalChecked = document.getElementById('personalNumberCheckbox').checked;
+            const activePhone = isPersonalChecked ? personalPhoneInput : companyPhoneInput;
+
+            if (!activePhone || !companyAddressInput || !companyEmailInput) {
+                alert("Please fill out all required fields.");
+                return;
+            }
+            
+            tooltipCompleteReg.setContent({ '.tooltip-inner': 'Account Successfully Created!' });
+            tooltipCompleteReg.show();
+            
+            if (window.VeriTrailDB && window.VeriTrailDB.users) {
+                const newUserObj = {
+                    employeeId: document.getElementById('employeeIdInput').value.trim().toUpperCase(),
+                    username: document.getElementById('regUsername').value.trim(),
+                    displayName: document.getElementById('regDisplayName').value.trim(),
+                    password: document.getElementById('regPassword').value,
+                    role: 'standard',
+                    companyEmail: companyEmailInput,
+                    companyPhone: activePhone,
+                    companyAddress: companyAddressInput
+            };
+            
+            window.VeriTrailDB.users.push(newUserObj);
+            localStorage.setItem('vt_users_db', JSON.stringify(window.VeriTrailDB.users));
+        }
+
+        dispatchAuditLog(newUsername, "New user account regsistered successfully.");
+
+        setTimeout(() => {
+            tooltipCompleteReg.hide();
+            switchToSignInView();
+            document.getElementById('radioStandard').checked = true;
+            handleSignInRoleLayoutChange('standard');
+        }, 2005);
+    }
+
+        // ================= DYNAMIC AUTH INTERFACE LOGIC =================
+        function handleSignInRoleLayoutChange(roleSelected) {
+            currentActiveRoleMode = roleSelected;
+            const bypassContainer = document.getElementById('bypassCodeContainer');
+            const confirmPassContainer = document.getElementById('confirmPasswordContainer');
+            const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+            const btnSubmitSignIn = document.getElementById('btnSubmitSignIn');
+
+            const bypassInput = document.getElementById('loginBypassCode');
+            const usernameInput = document.getElementById('loginUsername');
+            const passwordInput = document.getElementById('loginPassword');
+
+            bypassContainer.style.display = "none";
+            confirmPassContainer.style.display = "none";
+            forgotPasswordLink.style.display = "inline-block";
+            btnSubmitSignIn.innerText = "Sign In";
+
+            bypassInput.readOnly = false;
+            usernameInput.readOnly = false;
+            passwordInput.readOnly = false;
+
+            if (roleSelected === 'it-admin') {
+                bypassContainer.style.display = "block";
+                document.getElementById('bypassCodeLabel').innerText = "Bypass Code";
+
+                bypassInput.value = "";
+                usernameInput.value = "";
+                passwordInput.value = "";
+    
+                bypassInput.placeholder = "Enter security access code";
+                usernameInput.placeholder = "Enter IT username";
+                passwordInput.placeholder = "Enter password";
+                
+                setTimeout(() => bypassInput.focus(), 50);
+            } 
+            else if (roleSelected === 'supervisor') {
+                bypassContainer.style.display = "block";
+                document.getElementById('bypassCodeLabel').innerText = "Admin ID Code";
+
+                bypassInput.value = "";
+                usernameInput.value = "";
+                passwordInput.value = "";
+                usernameInput.placeholder = "Enter standard username";
+                passwordInput.placeholder = "Enter password";
+
+                if (isFirstTimeSupervisorSetup) {
+                    confirmPassContainer.style.display = "block";
+                    forgotPasswordLink.style.display = "none";
+                    btnSubmitSignIn.innerText = "Next";
+                }
+                
+                setTimeout(() => bypassInput.focus(), 50);
+            }
+            else if (roleSelected === 'standard') {
+                usernameInput.value = "";
+                passwordInput.value = "";
+                usernameInput.placeholder = "Enter standard username";
+                passwordInput.placeholder = "Enter password";
+                
+                setTimeout(() => usernameInput.focus(), 50);
+            }
+        }
+
+        function executeSignInValidation() {
+            const submitBtn = document.getElementById('btnSubmitSignIn');
+            const bypassInput = document.getElementById('loginBypassCode').value.trim();
+            const usernameInput = document.getElementById('loginUsername').value.trim();
+            const passwordInput = document.getElementById('loginPassword').value.trim();
+            const confirmPassInput = document.getElementById('loginConfirmPassword').value.trim();
+
+            let tooltipMessage = "";
+
+            if (currentActiveRoleMode === 'it-admin') {
+                if (!bypassInput || !usernameInput || !passwordInput) {
+                    alert("Please fill in all required IT Admin fields.");
+                    return;
+                }
+            } 
+            else if (currentActiveRoleMode === 'supervisor') {
+                if (!bypassInput || !usernameInput || !passwordInput) {
+                    alert("Please fill in all required Supervisor fields.");
+                    return;
+                }
+                if (isFirstTimeSupervisorSetup && !confirmPassInput) {
+                    alert("Please confirm your new password.");
+                    return;
+                }
+            }
+            else if (currentActiveRoleMode === 'standard') {
+                if (!usernameInput || !passwordInput) {
+                    alert("Please fill in all required fields.");
+                    return;
+                }
+            }
+
+            const users = window.VeriTrailDB ? window.VeriTrailDB.users : [];
+            const matchedUser = users.find(u => u.username === usernameInput && u.password === passwordInput);
+
+            if (currentActiveRoleMode === 'it-admin') {
+                if (matchedUser && matchedUser.role === 'it-admin' && matchedUser.bypassCode === bypassInput) {
+                    tooltipMessage = `Welcome, ${matchedUser.displayName}!`;
+                } else {
+                    alert("Invalid IT Admin credentials or bypass code.");
+                    return;
+                }
+            }
+            else if (currentActiveRoleMode === 'supervisor') {
+                if (isFirstTimeSupervisorSetup) {
+                    if (passwordInput !== confirmPassInput) {
+                        alert("Passwords do not match.");
+                        return;
+                    }
+                    tooltipMessage = "Password updated! Proceeding to Sign in...";
+                    isFirstTimeSupervisorSetup = false;
+                    submitBtn.setAttribute('data-bs-original-title', tooltipMessage);
+                    tooltipSignInStatus.setContent({ '.tooltip-inner': tooltipMessage });
+                    tooltipSignInStatus.show();
+
+                    setTimeout(() => {
+                        tooltipSignInStatus.hide();
+                        handleSignInRoleLayoutChange('supervisor');
+                    }, 2000);
+                    return;
+                } else {
+                    if (matchedUser && matchedUser.role === 'supervisor' && matchedUser.adminIdCode === bypassInput) {
+                        tooltipMessage = `Welcome, ${matchedUser.displayName}!`;
+                    } else { 
+                        alert("Invalid Supervisor credentials or admin ID code.");
+                        return;
+                    }
+                }
+            }
+            else if (currentActiveRoleMode === 'standard') {
+                if (matchedUser) {
+                    tooltipMessage = `Welcome, ${matchedUser.displayName}!`;
+                } else {
+                    alert("Invalid standard user credentials.");
+                    return;
+                }
+            }
+        
+            if (matchedUser) {
+                localStorage.setItem('vt-active-user', JSON.stringify({
+                    username: matchedUser.username,
+                    role: matchedUser.role,
+                    displayName: matchedUser.displayName,
+                    loginTime: Date.now()
+                }));
+
+                dispatchAuditLog(matchedUser.username, `User logged in under ${currentActiveRoleMode.toUpperCase()} role.`);
+                
+                submitBtn.setAttribute('data-bs-original-title', tooltipMessage);
+                tooltipSignInStatus.setContent({ '.tooltip-inner': tooltipMessage });
+                tooltipSignInStatus.show();
+                        
+                setTimeout(() => {
+                    tooltipSignInStatus.hide();
+                    redirectToWorkspace(); // Triggers role-based routing
+                }, 1500);
+            }
+        }
+
+        // ================= GLOBAL THEME TOGGLE HANDLING =================
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const htmlElement = document.documentElement;
+        const cachedThemePreference = localStorage.getItem('vt-theme-lock');
+        const iconElement = document.getElementById('themeIcon');
+
+        if (cachedThemePreference === 'dark') {
+            htmlElement.setAttribute('data-bs-theme', 'dark');
+            if (iconElement) {
+                iconElement.classList.remove('bi-moon-fill');
+                iconElement.classList.add('bi-sun-fill');
+            }
+        } else {
+            htmlElement.removeAttribute('data-bs-theme');
+            if (iconElement) {
+                iconElement.classList.remove('bi-sun-fill');
+                iconElement.classList.add('bi-moon-fill');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-bs-theme');
+            const dynamicIcon = document.getElementById('themeIcon');
+
+            if (currentTheme === 'dark') {
+                htmlElement.removeAttribute('data-bs-theme');
+                localStorage.setItem('vt-theme-lock', 'light');
+                if (dynamicIcon) {
+                    dynamicIcon.classList.remove('bi-sun-fill');
+                    dynamicIcon.classList.add('bi-moon-fill');
+                }
+            } else {
+                htmlElement.setAttribute('data-bs-theme', 'dark');
+                localStorage.setItem('vt-theme-lock', 'dark');
+                if (dynamicIcon) {
+                    dynamicIcon.classList.remove('bi-moon-fill');
+                    dynamicIcon.classList.add('bi-sun-fill');
+                }
+            }
+        });
+
+        // ================= UNIVERSAL PASSWORD VISIBILITY TOGGLE  =================
+        function togglePasswordVisibility(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+
+            if (passwordInput && toggleIcon) {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    toggleIcon.classList.remove('bi-eye-slash');
+                    toggleIcon.classList.add('bi-eye');
+                } else {
+                    passwordInput.type = 'password';
+                    toggleIcon.classList.remove('bi-eye');
+                    toggleIcon.classList.add('bi-eye-slash');
+                }
+            }
+        }
+        // ================= PASSWORD REDO MANAGEMENT WIZARDS LOGIC =================
+        function advanceResetStep() {
+            const email = document.getElementById('resetEmailInput').value.trim();
+            if (email === "") return alert("Please type in a valid corporate account reference email.");
+            
+            document.getElementById('resetEmailStep').style.display = 'none';
+            document.getElementById('resetVerificationStep').style.display = 'block';
+            setTimeout(() => document.getElementById('resetOTPInput').focus(), 50);
+        }
+
+        function verifyResetOTPCode() {
+            const otpCode = document.getElementById('resetOTPInput').value.trim();
+            if (otpCode.length !== 6) return alert("Please type in the complete 6-digit access code.");
+            
+            document.getElementById('resetVerificationStep').style.display = 'none';
+            document.getElementById('resetNewPasswordStep').style.display = 'block';
+            setTimeout(() => document.getElementById('resetNewPass').focus(), 50);
+        }
+
+        function finalizePasswordReset() {
+            const newP = document.getElementById('resetNewPass').value;
+            const confP = document.getElementById('resetConfirmPass').value;
+            if(newP === "" || newP !== confP) return alert("Passwords fields cannot remain empty and must match exactly.");
+
+            alert("Password successfully rewritten! Please attempt sign-in using your new credentials.");
+            resetModal.hide();
+        }
+    
+        // ================= LEGAL PAGES MODAL ROUTER =================
+        function openLegalView(documentKey) {
+            const titleEl = document.getElementById('legalModalTitle');
+            const bodyEl = document.getElementById('legalModalBody');
+
+            if (documentKey === 'terms') {
+                titleEl.innerText = "Terms of Use";
+                bodyEl.innerHTML = `
+                    <div class="pe-2">
+                        <p class="text-center fw-bold mb-1">VeriTrail: The Verifiable Logistics Chain</p>
+                        <p class="text-center small text-muted mb-4">Effective Date: June 29, 2026</p>
+                        
+                        <p class="small text-muted">Welcome to VeriTrail: The Verifiable Logistics Chain. By accessing or using VeriTrail, you acknowledge that you have read, understood, and agreed to comply with the following Terms of Use. VeriTrail is an internal logistics and asset transfer management system intended solely for authorized personnel of the company.</p>
+                        
+                        <h6 class="fw-bold mt-4">1. Purpose of the System</h6>
+                        <p class="small text-muted">VeriTrail is designed to facilitate, monitor, and verify the movement of company assets between offices and departments. The system provides a transparent chain of custody by recording every stage of an asset transfer, including approvals, handling, transportation, delivery, and inspection.</p>
+
+                        <h6 class="fw-bold mt-4">2. Authorized Users</h6>
+                        <p class="small text-muted">Access to VeriTrail is restricted to authorized company personnel. The following user roles are recognized within the system:</p>
+                        <ul class="small text-muted ps-3">
+                            <li>IT Administrator</li>
+                            <li>Administrator / Supervisor</li>
+                            <li>Standard User (Requester, Handler, Messenger, Receiver)</li>
+                        </ul>
+                        <p class="small text-muted">Each account is assigned specific permissions based on the user's operational responsibilities.</p>
+
+                        <h6 class="fw-bold mt-4">3. Account Responsibility</h6>
+                        <p class="small text-muted">Users are responsible for maintaining the confidentiality of their login credentials. Users must:</p>
+                        <ul class="small text-muted ps-3">
+                            <li>Keep their username and password confidential.</li>
+                            <li>Immediately report any unauthorized access or suspected security incident.</li>
+                            <li>Ensure that all information entered into the system is accurate and complete.</li>
+                        </ul>
+                        <p class="small text-muted">Sharing login credentials with another individual is strictly prohibited.</p>
+
+                        <h6 class="fw-bold mt-4">4. Acceptable Use</h6>
+                        <p class="small text-muted">Users agree to use VeriTrail solely for legitimate company operations. Users shall not:</p>
+                        <ul class="small text-muted ps-3">
+                            <li>Access information beyond their authorized permissions.</li>
+                            <li>Modify, delete, or falsify logistics records.</li>
+                            <li>Upload malicious software or harmful content.</li>
+                            <li>Use the system for personal, commercial, or unauthorized activities.</li>
+                            <li>Attempt to bypass system security or authentication mechanisms.</li>
+                        </ul>
+
+                        <h6 class="fw-bold mt-4">5. Chain of Custody</h6>
+                        <p class="small text-muted">Every transaction within VeriTrail is recorded to establish a verifiable chain of custody. System records may include request creation, approval history, inventory collection, packaging confirmation, dispatch information, delivery confirmation, inspection results, dispute records, and activity timestamps.</p>
+
+                        <h6 class="fw-bold mt-4">6. Communication Hub</h6>
+                        <p class="small text-muted">Messages exchanged within transaction-specific Communication Hubs are considered official operational records. Users acknowledge that messages may be reviewed by authorized Administrators during investigations, communication history forms part of the transaction's audit trail, and messages become read-only once a transaction has been completed or closed.</p>
+
+                        <h6 class="fw-bold mt-4">7. Location Tracking</h6>
+                        <p class="small text-muted">For transactions assigned to internal Messengers, VeriTrail may temporarily record location data during active deliveries. Location tracking begins only when the Messenger initiates the delivery process and automatically ends once delivery is completed. Location information is collected solely for logistics monitoring, delivery verification, and operational accountability.</p>
+
+                        <h6 class="fw-bold mt-4">8. Data Accuracy</h6>
+                        <p class="small text-muted">Users are responsible for ensuring that all submitted information is truthful and accurate. This includes item quantities, packaging details, inspection results, delivery confirmations, photographic evidence, and courier information. Knowingly submitting false information may result in administrative investigation.</p>
+
+                        <h6 class="fw-bold mt-4">9. Privacy</h6>
+                        <p class="small text-muted">VeriTrail collects only information necessary to facilitate internal logistics operations. Collected information may include employee identification, contact information, transaction history, uploaded images, delivery records, and system activity logs. Access to this information is restricted according to user roles and company policies.</p>
+
+                        <h6 class="fw-bold mt-4">10. Audit Logs</h6>
+                        <p class="small text-muted">All significant activities performed within VeriTrail may be recorded, including but not limited to login attempts, account updates, inventory modifications, request approvals, status changes, and administrative actions. These logs help maintain system integrity and support operational audits.</p>
+
+                        <h6 class="fw-bold mt-4">11. Suspension of Access</h6>
+                        <p class="small text-muted">The company reserves the right to suspend or terminate user access for violations of these Terms of Use, including unauthorized system access, misuse of company assets, falsification of records, security violations, and abuse of system privileges.</p>
+
+                        <h6 class="fw-bold mt-4">12. Limitation of Use</h6>
+                        <p class="small text-muted">VeriTrail serves as a logistics management and monitoring platform. While the system assists in tracking and documenting asset transfers, users remain responsible for complying with established company procedures regarding asset handling, transportation, and security.</p>
+
+                        <h6 class="fw-bold mt-4">13. Changes to the Terms</h6>
+                        <p class="small text-muted">The company may update these Terms of Use to reflect operational, legal, or technical changes. Continued use of VeriTrail following such updates constitutes acceptance of the revised Terms.</p>
+
+                        <h6 class="fw-bold mt-4">14. Contact</h6>
+                        <p class="small text-muted">For questions regarding VeriTrail, account-related concerns, or technical assistance, users should contact the company's IT Department or System Administrator.</p>
+                    </div>
+                `;
+            } else { 
+                titleEl.innerText = "Privacy Policy";
+                bodyEl.innerHTML = `
+                    <div class="pe-2">
+                        <p class="text-center fw-bold mb-1">VeriTrail: The Verifiable Logistics Chain</p>
+                        <p class="text-center small text-muted mb-4">Effective Date: June 29, 2026</p>
+                        
+                        <p class="small text-muted">VeriTrail: The Verifiable Logistics Chain ("VeriTrail") values the privacy and security of every user. This Privacy Policy explains how personal information is collected, used, stored, and protected while using the VeriTrail platform. By accessing or using VeriTrail, you acknowledge that you have read and understood this Privacy Policy.</p>
+                        
+                        <h6 class="fw-bold mt-4">1. Information We Collect</h6>
+                        <p class="small text-muted">To support secure logistics operations and maintain an accurate chain of custody, VeriTrail may collect the following information:</p>
+                       
+                        <ul class="small text-muted mb-4 ps-3">
+                            <li class="mb-2"><strong>Employee Information:</strong> Employee ID, Display Name, Username, Company Email Address, Company Contact Number, Company Office Address, Assigned Operational Role.</li>
+                            <li class="mb-2"><strong>System Information:</strong> Login timestamps, Logout timestamps, Device information, Browser information, IP address, Activity logs.</li>
+                            <li class="mb-2"><strong>Logistics Information:</strong> Request transactions, Inventory requests, Request approvals, Delivery records, Inspection reports, Dispute reports, Uploaded package images, Courier information, Waybill numbers.</li>
+                            <li class="mb-0"><strong>Messenger Location Data:</strong> For internal deliveries, VeriTrail temporarily records GPS coordinates during active deliveries after the Messenger selects Start Delivery. Location tracking automatically stops once the delivery is completed.</li>
+                        </ul>
+
+                        <h6 class="fw-bold mt-4">2. How We Use Your Information</h6>
+                        <p class="small text-muted">Information collected by VeriTrail is used exclusively for legitimate company operations, including managing asset transfer requests, monitoring package movement, recording chain of custody, verifying delivery completion, investigating disputes, maintaining inventory accuracy, providing status updates, generating audit reports, and improving performance. Personal information is not used for advertising or marketing.</p>
+
+                        <h6 class="fw-bold mt-4">3. Communication Records</h6>
+                        <p class="small text-muted">Messages exchanged through VeriTrail's Communication Hub form part of the official transaction record. These records may be reviewed by authorized Administrators only when necessary for dispute investigations, operational audits, security reviews, or compliance monitoring. Administrators have read-only access and cannot modify or participate in the chat.</p>
+
+                        <h6 class="fw-bold mt-4">4. Location Information</h6>
+                        <p class="small text-muted">Location tracking is available only for transactions handled by an internal Messenger. GPS information is collected only while the delivery is actively in progress and is used solely for delivery monitoring, estimated arrival calculations, route visualization, and operational accountability. Location tracking automatically ends after the delivery is completed.</p>
+
+                        <h6 class="fw-bold mt-4">5. Data Sharing</h6>
+                        <p class="small text-muted">VeriTrail does not sell, rent, or disclose personal information to unauthorized third parties. Information may only be accessed by authorized personnel according to their assigned system roles (such as IT Administrators for system maintenance, Administrators for supervision, or assigned transaction personnel).</p>
+
+                        <h6 class="fw-bold mt-4">6. Data Security</h6>
+                        <p class="small text-muted">VeriTrail implements reasonable safeguards to protect user information, including secure user authentication, role-based access control, password encryption, activity logging, secure database storage, session management, and audit trail monitoring. These measures help protect company information from unauthorized access, disclosure, alteration, or destruction.</p>
+
+                        <h6 class="fw-bold mt-4">7. Data Retention</h6>
+                        <p class="small text-muted">Transaction records, audit logs, and system activities are retained only for as long as necessary to support company operations, internal audits, dispute resolution, and applicable record-keeping requirements. Archived records may be securely stored for historical and compliance purposes.</p>
+
+                        <h6 class="fw-bold mt-4">8. User Rights</h6>
+                        <p class="small text-muted">Subject to company policies and applicable laws, users may request to review their personal information, update inaccurate data, change account credentials, report incorrect records, or request technical assistance. Certain operational records, audit logs, and completed transaction histories cannot be modified to preserve the integrity of the system's chain of custody.</p>
+
+                        <h6 class="fw-bold mt-4">9. Cookies and Session Data</h6>
+                        <p class="small text-muted">VeriTrail may use essential session cookies and browser storage to maintain active login sessions, remember user preferences, improve system usability, and enhance security. These technologies are used solely to support the operation of the platform.</p>
+
+                        <h6 class="fw-bold mt-4">10. Third-Party Services</h6>
+                        <p class="small text-muted">VeriTrail may integrate third-party services to support certain system functions, such as interactive maps, email notifications, and courier tracking links. These services are governed by their respective privacy policies.</p>
+
+                        <h6 class="fw-bold mt-4">11. Changes to This Privacy Policy</h6>
+                        <p class="small text-muted">The company reserves the right to update this Privacy Policy as necessary to reflect improvements, legal requirements, or operational changes. Users will be notified of significant updates through the VeriTrail system.</p>
+
+                        <h6 class="fw-bold mt-4">12. Compliance with the Data Privacy Act</h6>
+                        <p class="small text-muted">VeriTrail is designed with consideration for the principles of the Data Privacy Act of 2012 (Republic Act No. 10173) of the Philippines. Personal information is processed only for legitimate business purposes and appropriate measures are implemented to protect user data against unauthorized access, misuse, or disclosure.</p>
+
+                        <h6 class="fw-bold mt-4">13. Contact Information</h6>
+                        <p class="small text-muted">For questions regarding this Privacy Policy, data privacy concerns, or account-related issues, users should contact the company's IT Department or designated System Administrator.</p>
+                    </div>
+                `;
+            }
+            legalModal.show();
+        }
+        // =========================================================================
+// PUBLIC LANDING TRACKING ROUTER LINK
+// =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup tracking bar click and Enter key listeners
+            const trackingInput = document.querySelector(".search-input");
+            const trackButton = document.querySelector(".btn-track");
+
+            if (trackButton && trackingInput) {
+                trackButton.addEventListener("click", () => executePublicRedirect());
+                trackingInput.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") executePublicRedirect();
+                });
+            }
+
+        function executePublicRedirect() {
+            const trackingIdValue = trackingInput.value.trim();
+                
+            if (trackingIdValue === "") {
+                    alert("Please enter a valid tracking ID code reference first.");
+                    if (trackingInput) trackingInput.focus();
+                    return;
+            }
+
+            if (window.VeriTrailDB && window.VeriTrailDB.transactions) {
+                if (!window.VeriTrailDB.transactions[trackingIdValue]) {
+                    alert("Tracking ID not found in system logs. Please check reference code.");
+                    return;
+                }
+            }
+
+            window.location.href = `track.html?id=${encodeURIComponent(trackingIdValue)}`;
+        }
+    });
+
+    </script>
+
+    <!-- Call the dynamic Preloader component -->
+    <script src="components/preloader.js"></script>
+
+</body>
+</html>
